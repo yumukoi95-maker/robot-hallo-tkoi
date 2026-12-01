@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robot T.Koi | ロボット先生 T.Koi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: M PLUS Rounded 1c, Noto Sans JP & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', '"Noto Sans JP"', '"Hiragino Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            tkoi: {
+              cream: '#FFF7E6',
+              portrait: '#FCE6B5',
+              ring: '#8DCBD6',
+              royal: '#1E55E2',
+              navy: '#19388A',
+              sky: '#38BDF8',
+              slate: '#3B485E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(30, 85, 226, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(30, 85, 226, 0.42);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Warm Classroom Stage Background */
+    .stage-bg {
+      background-color: #FFF7E6;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(252, 230, 181, 0.7) 0%, rgba(255, 247, 230, 0) 68%),
+        radial-gradient(rgba(141, 203, 214, 0.28) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 26px 26px;
+    }
+
+    /* ==========================================
+       ROBOT T.KOI SVG 60FPS ANIMATIONS
+       ========================================== */
+
+    /* Gentle Idle Breathing */
+    @keyframes idleBreathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    #tkoi-character {
+      animation: idleBreathe 3.2s ease-in-out infinite;
+      transform-origin: 200px 230px;
+    }
+
+    /* Natural Eye Blink (Idle) */
+    @keyframes naturalBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      95.5% { transform: scaleY(0.08); }
+    }
+    .state-idle .eye-group {
+      animation: naturalBlink 4.2s infinite;
+      transform-origin: 200px 158px;
+    }
+
+    /* Antenna Glow Pulse (Thinking & Listening) */
+    @keyframes antennaPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.6)); }
+      50% { transform: scale(1.18); filter: drop-shadow(0 0 14px rgba(56, 189, 248, 1)); }
+    }
+    .state-listening #tkoi-antenna-ball,
+    .state-thinking #tkoi-antenna-ball {
+      animation: antennaPulse 1.1s ease-in-out infinite;
+      transform-origin: 200px 62px;
+    }
+
+    /* Listening Sound-Wave Rings around Portrait Circle */
+    @keyframes listenRipple {
+      0% { transform: scale(0.96); opacity: 0.85; stroke-width: 6; }
+      100% { transform: scale(1.14); opacity: 0; stroke-width: 1.5; }
+    }
+    .listen-ring {
+      opacity: 0;
+      transform-origin: 200px 200px;
+      pointer-events: none;
+    }
+    .state-listening .listen-ring-1 {
+      animation: listenRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .state-listening .listen-ring-2 {
+      animation: listenRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.55s infinite;
+    }
+    .state-listening .listen-ring-3 {
+      animation: listenRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1.1s infinite;
+    }
+
+    /* Thinking Head Tilt & Shifting Eyes */
+    @keyframes thinkTilt {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-4.5deg); }
+      75% { transform: rotate(4deg); }
+    }
+    .state-thinking #tkoi-head-group {
+      animation: thinkTilt 2.2s ease-in-out infinite;
+      transform-origin: 200px 225px;
+    }
+
+    @keyframes thinkDots {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; }
+      40% { transform: scale(1.25); opacity: 1; }
+    }
+    .state-thinking .think-dot-1 { animation: thinkDots 1.1s infinite 0s; transform-origin: 174px 158px; }
+    .state-thinking .think-dot-2 { animation: thinkDots 1.1s infinite 0.2s; transform-origin: 200px 158px; }
+    .state-thinking .think-dot-3 { animation: thinkDots 1.1s infinite 0.4s; transform-origin: 226px 158px; }
+
+    /* Speaking Mouth & Excited Arms */
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.38); }
+      45% { transform: scaleY(1.08); }
+      75% { transform: scaleY(0.62); }
+    }
+    .state-speaking #mouth-speaking-open {
+      animation: mouthTalk 0.28s ease-in-out infinite;
+      transform-origin: 200px 186px;
+    }
+    .state-speaking.mouth-pulse #mouth-speaking-open {
+      transform: scaleY(1.18);
+    }
+
+    @keyframes armBobLeft {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(6deg) translateY(-4px); }
+    }
+    @keyframes armBobRight {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(-6deg) translateY(-4px); }
+    }
+    .state-speaking #tkoi-arm-left {
+      animation: armBobLeft 0.65s ease-in-out infinite;
+      transform-origin: 118px 255px;
+    }
+    .state-speaking #tkoi-arm-right {
+      animation: armBobRight 0.65s ease-in-out infinite 0.15s;
+      transform-origin: 282px 255px;
+    }
+
+    /* Interactive Head Tap Bounce & Sparkles */
+    @keyframes headTapBounce {
+      0% { transform: scale(1) translateY(0); }
+      25% { transform: scale(1.06, 0.94) translateY(4px); }
+      55% { transform: scale(0.96, 1.05) translateY(-10px); }
+      80% { transform: scale(1.02, 0.99) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .head-tapped #tkoi-head-group {
+      animation: headTapBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: 200px 210px;
+    }
+
+    @keyframes sparklePop {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      35% { transform: scale(1.25) rotate(25deg); opacity: 1; }
+      100% { transform: scale(0.6) translateY(-18px) rotate(60deg); opacity: 0; }
+    }
+    #tkoi-sparkles { opacity: 0; pointer-events: none; }
+    .head-tapped #tkoi-sparkles {
+      opacity: 1;
+      animation: sparklePop 0.85s ease-out forwards;
+      transform-origin: 200px 100px;
+    }
+
+    /* Expression Layer Visibility */
+    .expr-idle, .expr-listening, .expr-thinking, .expr-speaking { display: none; }
+    .state-idle .expr-idle { display: inline; }
+    .state-listening .expr-listening { display: inline; }
+    .state-thinking .expr-thinking { display: inline; }
+    .state-speaking .expr-speaking { display: inline; }
+
+    /* Chat Message Pop-in */
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate {
+      animation: msgIn 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-tkoi-cream text-slate-800 h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- ==========================================
+       TOP NAVIGATION HEADER
+       ========================================== -->
+  <header class="bg-tkoi-royal text-white px-4 py-2.5 sm:px-6 flex items-center justify-between border-b-4 border-tkoi-navy shadow-md z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <!-- Mini T.Koi Badge Icon -->
+      <div class="w-10 h-10 rounded-full bg-tkoi-portrait border-2 border-tkoi-sky flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
+        <svg viewBox="0 0 100 100" class="w-9 h-9">
+          <rect x="20" y="24" width="60" height="50" rx="22" fill="#F4F7FB" stroke="#3B485E" stroke-width="4"/>
+          <path d="M 19 42 C 21 18, 45 14, 50 25 C 55 14, 79 18, 81 42 C 74 30, 58 29, 50 26 C 42 29, 26 30, 19 42 Z" fill="#131A29"/>
+          <rect x="28" y="34" width="44" height="30" rx="12" fill="#0E1525" stroke="#38BDF8" stroke-width="3"/>
+          <circle cx="41" cy="48" r="5" fill="#38BDF8"/>
+          <circle cx="59" cy="48" r="5" fill="#38BDF8"/>
+          <path d="M 43 56 Q 50 61 57 56" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-base sm:text-xl tracking-wide leading-tight flex items-center gap-2">
+          <span>ロボット先生 T.Koi</span>
+          <span class="hidden sm:inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-400/25 text-sky-100 border border-sky-300/40">KidsDuo プログラミング</span>
+        </h1>
+        <p class="text-[11px] sm:text-xs text-sky-100/90 font-bold leading-tight" id="header-level-label">モード：小学生（やさしく・ひらがな多め）</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Auto-Speak Toggle -->
+      <button id="btn-toggle-voice" type="button" title="音声のオン・オフ"
+        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tkoi-navy/70 hover:bg-tkoi-navy border border-sky-300/30 text-xs sm:text-sm font-bold transition active:scale-95">
+        <span id="voice-icon">🔊</span>
+        <span class="hidden sm:inline" id="voice-label">こえ ON</span>
+      </button>
+
+      <!-- Teacher Settings Button -->
+      <button id="btn-open-settings" type="button" title="先生用設定"
+        class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-extrabold shadow-md transition active:scale-95">
+        <span>⚙️</span>
+        <span class="hidden sm:inline">先生用設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       MAIN RESPONSIVE SPLIT WORKSPACE
+       ========================================== -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT / TOP: ROBOT T.KOI STAGE (~44% on desktop/iPad) -->
+    <section class="stage-bg relative w-full lg:w-[44%] xl:w-[42%] h-[42vh] min-h-[290px] lg:h-full flex flex-col items-center justify-between p-3 sm:p-5 shrink-0 border-b-2 lg:border-b-0 lg:border-r-2 border-tkoi-ring/60 overflow-hidden">
+
+      <!-- Top Status Row -->
+      <div class="w-full flex items-center justify-between gap-2 z-10">
+        <!-- Live Status Pill -->
+        <div id="robot-status-badge"
+          class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border-2 border-tkoi-ring shadow-sm">
+          <span id="status-dot" class="w-3 h-3 rounded-full bg-sky-400 animate-pulse"></span>
+          <span id="status-text" class="text-xs sm:text-sm font-extrabold text-tkoi-navy tracking-wide">待機中（いつでも話しかけてね）</span>
+        </div>
+
+        <!-- Lesson Context Badge -->
+        <div id="lesson-context-badge"
+          class="hidden items-center gap-1 px-3 py-1 rounded-full bg-tkoi-royal text-white text-xs font-bold shadow-sm">
+          <span>📘</span>
+          <span>今日のミッション設定中</span>
+        </div>
+      </div>
+
+      <!-- Center: Faithful Robot T.Koi SVG Portrait -->
+      <div class="relative flex-1 flex flex-col items-center justify-center w-full min-h-0 my-1">
+        <!-- Floating Speech Bubble Reaction (on Head Tap) -->
+        <div id="tap-bubble"
+          class="hidden absolute -top-1 sm:top-1 z-20 px-4 py-1.5 rounded-2xl bg-white border-2 border-tkoi-sky text-tkoi-navy font-extrabold text-xs sm:text-sm shadow-lg animate-bounce">
+          がんばってるね！✨
+        </div>
+
+        <div id="robot-stage"
+          class="state-idle relative flex items-center justify-center h-full max-h-[215px] sm:max-h-[270px] lg:max-h-[340px] aspect-square cursor-pointer select-none"
+          title="T.Koiのあたまをタップしてみてね！">
+
+          <svg viewBox="0 0 400 400" class="w-full h-full drop-shadow-[0_10px_24px_rgba(30,85,226,0.14)]" aria-label="Robot T.Koi">
+            <defs>
+              <!-- Soft Cyan LED Glow Filter -->
+              <filter id="cyanGlow" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="4.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- Circular Clip for Portrait Frame -->
+              <clipPath id="portraitClip">
+                <circle cx="200" cy="200" r="176" />
+              </clipPath>
+            </defs>
+
+            <!-- Listening Sound-Wave Rings (Outside Portrait Circle) -->
+            <circle class="listen-ring listen-ring-1" cx="200" cy="200" r="178" fill="none" stroke="#38BDF8" />
+            <circle class="listen-ring listen-ring-2" cx="200" cy="200" r="178" fill="none" stroke="#1E55E2" />
+            <circle class="listen-ring listen-ring-3" cx="200" cy="200" r="178" fill="none" stroke="#8DCBD6" />
+
+            <!-- Warm Cream Portrait Circle (#FCE6B5) with Soft Sky-Blue Border (#8DCBD6, stroke-width 6) -->
+            <circle cx="200" cy="200" r="176" fill="#FCE6B5" stroke="#8DCBD6" stroke-width="6" />
+
+            <!-- Main Robot T.Koi Character Group -->
+            <g id="tkoi-character">
+
+              <!-- ===== ARMS & HANDS ===== -->
+              <!-- Left Arm (Viewer's Left) -->
+              <g id="tkoi-arm-left">
+                <path d="M 116 244 C 84 244, 78 272, 82 308 C 84 322, 114 322, 118 308 Z"
+                  fill="#1E55E2" stroke="#19388A" stroke-width="5" stroke-linejoin="round" />
+                <circle cx="101" cy="316" r="20" fill="#E5E7EB" stroke="#5B677A" stroke-width="5" />
+              </g>
+              <!-- Right Arm (Viewer's Right) -->
+              <g id="tkoi-arm-right">
+                <path d="M 284 244 C 316 244, 322 272, 318 308 C 316 322, 286 322, 282 308 Z"
+                  fill="#1E55E2" stroke="#19388A" stroke-width="5" stroke-linejoin="round" />
+                <circle cx="299" cy="316" r="20" fill="#E5E7EB" stroke="#5B677A" stroke-width="5" />
+              </g>
+
+              <!-- ===== BODY / POLO SHIRT ===== -->
+              <g id="tkoi-torso">
+                <!-- Cobalt-Blue Polo Shirt Torso -->
+                <path d="M 112 266 C 112 232, 146 226, 200 226 C 254 226, 288 232, 288 266 L 288 342 C 288 358, 266 364, 200 364 C 134 364, 112 358, 112 342 Z"
+                  fill="#1E55E2" stroke="#19388A" stroke-width="5" stroke-linejoin="round" />
+
+                <!-- Two Small Pale-Blue Shoulder Dots (#93C5FD) -->
+                <circle cx="136" cy="256" r="5" fill="#93C5FD" />
+                <circle cx="264" cy="256" r="5" fill="#93C5FD" />
+
+                <!-- V-Shaped Polo Collar & Placket -->
+                <path d="M 171 228 L 164 256 L 188 248 L 200 264 L 212 248 L 236 256 L 229 228"
+                  fill="#1E55E2" stroke="#19388A" stroke-width="4" stroke-linejoin="round" />
+                <!-- Center Placket -->
+                <rect x="190" y="250" width="20" height="44" rx="5" fill="#1E55E2" stroke="#19388A" stroke-width="3.5" />
+                <!-- Two White Buttons -->
+                <circle cx="200" cy="264" r="3.6" fill="#FFFFFF" />
+                <circle cx="200" cy="279" r="3.6" fill="#FFFFFF" />
+
+                <!-- KidsDuo Logo Pill (Viewer's Right Chest) -->
+                <g transform="translate(221, 274)">
+                  <rect x="0" y="0" width="56" height="19" rx="9.5" fill="#16327D" />
+                  <text x="28" y="13.5" text-anchor="middle" font-family="'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif" font-weight="800" font-size="11.2" letter-spacing="0.3">
+                    <tspan fill="#F472B6">K</tspan><tspan fill="#FB923C">i</tspan><tspan fill="#4ADE80">d</tspan><tspan fill="#34D399">s</tspan><tspan fill="#C084FC">D</tspan><tspan fill="#60A5FA">u</tspan><tspan fill="#38BDF8">o</tspan>
+                  </text>
+                </g>
+
+                <!-- Light Sky-Blue V-Shaped Lanyard Strap (#60A5FA) -->
+                <path d="M 172 227 L 194 304 L 206 304 L 228 227" fill="none" stroke="#60A5FA" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Tiny Black Clip -->
+                <rect x="192" y="298" width="16" height="9" rx="3" fill="#111827" />
+
+                <!-- TEACHER T.KOI Name Badge -->
+                <g transform="translate(158, 305)">
+                  <!-- White Rounded Rectangle with Bright Sky-Blue Border (#4FC3F7, stroke-width 5) -->
+                  <rect x="0" y="0" width="84" height="50" rx="11" fill="#FFFFFF" stroke="#4FC3F7" stroke-width="5" />
+                  <!-- Medium-Blue Top Header Bar (#0284C7) -->
+                  <path d="M 2.5 11 C 2.5 5.5, 5.5 2.5, 11 2.5 L 73 2.5 C 78.5 2.5, 81.5 5.5, 81.5 11 L 81.5 19 L 2.5 19 Z" fill="#0284C7" />
+                  <text x="42" y="14.2" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans JP', sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.9">TEACHER</text>
+                  <text x="42" y="40" text-anchor="middle" fill="#1E55E2" font-family="'Noto Sans JP', sans-serif" font-weight="900" font-size="18" letter-spacing="0.8">T.KOI</text>
+                </g>
+              </g>
+
+              <!-- ===== NECK ===== -->
+              <rect x="180" y="210" width="40" height="24" rx="7" fill="#9CA3AF" stroke="#475569" stroke-width="4.5" />
+
+              <!-- ===== HEAD GROUP (Clickable for Interactive Tap!) ===== -->
+              <g id="tkoi-head-group">
+
+                <!-- Antenna: Dark Royal-Blue Stem (#1B43B5) + Glowing Sky-Blue Sphere (#38BDF8) -->
+                <g id="tkoi-antenna">
+                  <line x1="200" y1="92" x2="200" y2="70" stroke="#1B43B5" stroke-width="6" stroke-linecap="round" />
+                  <g id="tkoi-antenna-ball">
+                    <circle cx="200" cy="61" r="11.5" fill="#38BDF8" stroke="#1D4ED8" stroke-width="4.5" />
+                    <circle cx="196.5" cy="57.5" r="3.2" fill="#FFFFFF" />
+                  </g>
+                </g>
+
+                <!-- Left Side Ear Panel (#2152D4, outline #193B94) -->
+                <g id="tkoi-ear-left">
+                  <rect x="92" y="135" width="22" height="46" rx="10" fill="#2152D4" stroke="#193B94" stroke-width="5" />
+                  <circle cx="103" cy="158" r="5" fill="#38BDF8" />
+                </g>
+
+                <!-- Right Side Ear Panel (#2152D4, outline #193B94) -->
+                <g id="tkoi-ear-right">
+                  <rect x="286" y="135" width="22" height="46" rx="10" fill="#2152D4" stroke="#193B94" stroke-width="5" />
+                  <circle cx="297" cy="158" r="5" fill="#38BDF8" />
+                </g>
+
+                <!-- Rounded White/Off-White Robot Head (#F4F7FB, outline #3B485E, stroke-width 5) -->
+                <rect x="110" y="96" width="180" height="122" rx="54" fill="#F4F7FB" stroke="#3B485E" stroke-width="5" />
+
+                <!-- Face Screen (#0E1525, glowing sky-blue border #38BDF8, stroke-width 5) -->
+                <rect x="128" y="120" width="144" height="84" rx="30" fill="#0E1525" stroke="#38BDF8" stroke-width="5" />
+
+                <!-- Sleek Dark Navy-Black Parted Hair (#131A29) with Highlight Accents (#2D3B55) -->
+                <g id="tkoi-hair">
+                  <path d="M 108 144 C 106 94, 152 82, 198 86 C 246 82, 294 94, 292 144 C 284 128, 258 118, 226 112 C 212 110, 203 106, 200 100 C 197 106, 188 110, 174 112 C 142 118, 116 128, 108 144 Z"
+                    fill="#131A29" />
+                  <!-- Two Subtle Curved Highlight Accents (#2D3B55) -->
+                  <path d="M 146 101 Q 168 95 186 100" fill="none" stroke="#2D3B55" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M 216 96 Q 238 98 256 108" fill="none" stroke="#2D3B55" stroke-width="3.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Rosy-Red Oval Cheeks (#A63448) -->
+                <ellipse cx="152" cy="180" rx="10" ry="5.5" fill="#A63448" />
+                <ellipse cx="248" cy="180" rx="10" ry="5.5" fill="#A63448" />
+
+                <!-- ===== EXPRESSION 1: IDLE ===== -->
+                <g class="expr-idle" filter="url(#cyanGlow)">
+                  <g class="eye-group">
+                    <circle cx="171" cy="157" r="14" fill="#38BDF8" />
+                    <circle cx="166" cy="151" r="4.8" fill="#FFFFFF" />
+                    <circle cx="229" cy="157" r="14" fill="#38BDF8" />
+                    <circle cx="224" cy="151" r="4.8" fill="#FFFFFF" />
+                  </g>
+                  <!-- Friendly Curved Cyan Smile -->
+                  <path d="M 180 181 Q 200 197 220 181" fill="none" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" />
+                </g>
+
+                <!-- ===== EXPRESSION 2: LISTENING ===== -->
+                <g class="expr-listening" filter="url(#cyanGlow)">
+                  <!-- Attentive Wide Glowing Eyes -->
+                  <circle cx="171" cy="156" r="15.5" fill="#38BDF8" />
+                  <circle cx="165.5" cy="149.5" r="5.5" fill="#FFFFFF" />
+                  <circle cx="229" cy="156" r="15.5" fill="#38BDF8" />
+                  <circle cx="223.5" cy="149.5" r="5.5" fill="#FFFFFF" />
+                  <!-- Attentive Open Smile -->
+                  <path d="M 184 182 Q 200 193 216 182" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" />
+                </g>
+
+                <!-- ===== EXPRESSION 3: THINKING ===== -->
+                <g class="expr-thinking" filter="url(#cyanGlow)">
+                  <!-- Animated Loading Dots -->
+                  <circle class="think-dot-1" cx="174" cy="158" r="8.5" fill="#38BDF8" />
+                  <circle class="think-dot-2" cx="200" cy="158" r="8.5" fill="#7DD3FC" />
+                  <circle class="think-dot-3" cx="226" cy="158" r="8.5" fill="#38BDF8" />
+                  <!-- Cute Thinking "o" Mouth -->
+                  <ellipse cx="200" cy="184" rx="8.5" ry="6.5" fill="none" stroke="#38BDF8" stroke-width="4.5" />
+                </g>
+
+                <!-- ===== EXPRESSION 4: SPEAKING ===== -->
+                <g class="expr-speaking" filter="url(#cyanGlow)">
+                  <!-- Excited Wide Eyes -->
+                  <circle cx="171" cy="155" r="14.5" fill="#38BDF8" />
+                  <circle cx="166" cy="149" r="5" fill="#FFFFFF" />
+                  <circle cx="229" cy="155" r="14.5" fill="#38BDF8" />
+                  <circle cx="224" cy="149" r="5" fill="#FFFFFF" />
+                  <!-- Cheerful Talking Open Smile (Animated) -->
+                  <path id="mouth-speaking-open" d="M 180 179 Q 200 183 220 179 Q 214 198 200 198 Q 186 198 180 179 Z" fill="#38BDF8" />
+                </g>
+
+                <!-- Sparkles for Interactive Head Tap -->
+                <g id="tkoi-sparkles">
+                  <path d="M 122 86 L 126 76 L 130 86 L 140 90 L 130 94 L 126 104 L 122 94 L 112 90 Z" fill="#F59E0B" />
+                  <path d="M 272 78 L 275 70 L 278 78 L 286 81 L 278 84 L 275 92 L 272 84 L 264 81 Z" fill="#38BDF8" />
+                  <circle cx="152" cy="64" r="4" fill="#F472B6" />
+                  <circle cx="248" cy="66" r="4.5" fill="#4ADE80" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Live Interim Transcript Preview (when listening) -->
+        <div id="interim-preview"
+          class="hidden mt-1 px-4 py-1 rounded-full bg-white/95 border border-sky-300 text-tkoi-navy text-xs sm:text-sm font-bold shadow-sm max-w-[92%] truncate">
+        </div>
+      </div>
+
+      <!-- Bottom Voice Controls Bar -->
+      <div class="w-full flex flex-wrap items-center justify-center gap-2 sm:gap-3 z-10">
+        <!-- Huge Easy-to-Tap Mic Button -->
+        <button id="btn-stage-mic" type="button"
+          class="flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl bg-tkoi-royal hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-600/25 border-b-4 border-tkoi-navy active:border-b-0 active:translate-y-0.5 transition">
+          <span class="text-lg">🎤</span>
+          <span id="stage-mic-label">話しかける</span>
+        </button>
+
+        <!-- Stop Speaking Button (Visible while speaking) -->
+        <button id="btn-stop-speaking" type="button"
+          class="hidden items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow-lg shadow-rose-500/25 border-b-4 border-rose-700 active:border-b-0 active:translate-y-0.5 transition">
+          <span>🔇</span>
+          <span>話すのを止める</span>
+        </button>
+
+        <!-- Live Hands-Free Auto-Talk Toggle -->
+        <button id="btn-handsfree" type="button" title="T.Koiが話し終わったら自動でまたマイクがオンになります"
+          class="flex items-center gap-1.5 px-3.5 py-2.5 sm:py-3 rounded-2xl bg-white hover:bg-sky-50 text-slate-700 border-2 border-tkoi-ring font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95">
+          <span id="handsfree-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+          <span>連続会話モード</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT / BOTTOM: LIVE JAPANESE CHAT PANEL (~56% on desktop/iPad) -->
+    <section class="flex-1 flex flex-col bg-white h-full overflow-hidden">
+
+      <!-- Chat Messages Feed -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gradient-to-b from-amber-50/40 to-white">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Kid-Friendly Quick Question Chips -->
+      <div class="px-3 sm:px-5 pt-2.5 pb-2 bg-amber-50/60 border-t border-amber-200/70 shrink-0">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-sky-50 text-tkoi-navy border-2 border-sky-200 hover:border-tkoi-sky text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            🔀 if文（もし〜なら）ってなに？
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-sky-50 text-tkoi-navy border-2 border-sky-200 hover:border-tkoi-sky text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            🔁 for文（くりかえし）のやりかた
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-sky-50 text-tkoi-navy border-2 border-sky-200 hover:border-tkoi-sky text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            📦 変数（へんすう）がわからない！
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-rose-50 text-rose-700 border-2 border-rose-200 hover:border-rose-400 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            🐞 エラーが出てうごかないよ！
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-200 hover:border-amber-400 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            🎮 Pythonでゲームを作りたい！
+          </button>
+          <button type="button" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-indigo-50 text-indigo-800 border-2 border-indigo-200 hover:border-indigo-400 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+            🧩 ブロックからPythonにしたい
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <form id="chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Inline Mic Button -->
+        <button id="btn-chat-mic" type="button" title="声で質問する（日本語）"
+          class="w-12 h-12 rounded-2xl bg-amber-50 hover:bg-sky-50 text-tkoi-navy border-2 border-amber-200 hover:border-tkoi-sky flex items-center justify-center text-xl transition active:scale-95 shrink-0">
+          🎤
+        </button>
+
+        <!-- Text Input -->
+        <input id="chat-input" type="text" autocomplete="off"
+          placeholder="T.Koiにプログラミングの質問をしてみよう..."
+          class="flex-1 h-12 px-4 rounded-2xl bg-slate-100 focus:bg-white border-2 border-transparent focus:border-tkoi-sky outline-none text-sm sm:text-base font-bold text-slate-800 placeholder-slate-400 transition" />
+
+        <!-- Send Button -->
+        <button id="btn-send" type="submit"
+          class="h-12 px-4 sm:px-6 rounded-2xl bg-tkoi-royal hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition active:scale-95 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span>送信</span>
+          <span>🚀</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       TEACHER SETTINGS MODAL (⚙️ 先生用設定)
+       ========================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-tkoi-ring">
+      <!-- Modal Header -->
+      <div class="bg-tkoi-royal text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">⚙️</span>
+          <h2 class="font-extrabold text-lg">先生用設定 (Teacher Settings)</h2>
+        </div>
+        <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-full bg-tkoi-navy/60 hover:bg-tkoi-navy flex items-center justify-center text-sky-100 hover:text-white transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+
+        <!-- Student Level Selector -->
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1.5">🎓 生徒のレベル (Student Level)</label>
+          <select id="setting-level" class="w-full p-3 rounded-xl bg-amber-50/50 border-2 border-slate-200 focus:border-tkoi-sky outline-none font-bold text-slate-700">
+            <option value="elementary">小学生（やさしく・ひらがな多め）</option>
+            <option value="middle">小・中学生（ふつう・Python＆ブロック）</option>
+            <option value="advanced">チャレンジ（本格Python）</option>
+          </select>
+        </div>
+
+        <!-- Today's Lesson / Mission Context -->
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">📘 今日のミッション・レッスン内容 (Today's Lesson Context)</label>
+          <p class="text-xs text-slate-500 mb-2">今日の授業の目標や課題内容を貼り付けると、T.Koiがその内容に合わせてヒントを出してくれます。</p>
+          <textarea id="setting-lesson" rows="3"
+            placeholder="例：今日はPythonで『かずあてゲーム』を作ります。whileループとif文、input()の使い方がポイントです。"
+            class="w-full p-3 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-tkoi-sky outline-none text-slate-700 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Voice Settings -->
+        <div class="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-tkoi-navy">🔊 日本語音声設定 (Japanese Voice)</span>
+            <button id="btn-test-voice" type="button" class="px-3 py-1 rounded-lg bg-tkoi-royal hover:bg-blue-700 text-white text-xs font-bold transition active:scale-95">
+              ▶ テスト再生
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">声のしゅるい（男性ボイス優先）</label>
+            <select id="setting-voice" class="w-full p-2.5 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm text-slate-700 outline-none">
+              <option value="">自動選択（おすすめの日本語ボイス）</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <span>話すスピード</span>
+                <span id="val-rate">1.05x</span>
+              </label>
+              <input id="setting-rate" type="range" min="0.7" max="1.5" step="0.05" value="1.05" class="w-full accent-tkoi-royal" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <span>声の高さ (ピッチ)</span>
+                <span id="val-pitch">0.95</span>
+              </label>
+              <input id="setting-pitch" type="range" min="0.7" max="1.4" step="0.05" value="0.95" class="w-full accent-sky-500" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+            <input id="setting-autospeak" type="checkbox" checked class="w-4 h-4 accent-tkoi-royal rounded" />
+            <span class="text-xs font-bold text-slate-700">返答を自動で読み上げる (Auto-Speak)</span>
+          </label>
+        </div>
+
+        <!-- Gemini API Key & Model Selector -->
+        <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-amber-200 space-y-3">
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-1">🔑 Gemini API Key（単独公開・Cloudflare Pages用）</label>
+            <p class="text-xs text-slate-600 leading-relaxed mb-2">
+              プレビュー環境では空欄のまま動作します。ご自身のAPIキーを使う場合は入力してください（ブラウザのlocalStorageに保存されます）。
+            </p>
+            <div class="flex gap-2">
+              <input id="setting-apikey" type="password" autocomplete="off" placeholder="AIzaSy..."
+                class="flex-1 p-2.5 rounded-xl bg-white border border-amber-300 focus:border-tkoi-royal outline-none font-mono text-xs" />
+              <button id="btn-toggle-key-vis" type="button" class="px-3 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-600 hover:bg-amber-100">
+                表示
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">🤖 使用するGeminiモデル</label>
+            <select id="setting-model" class="w-full p-2.5 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm font-mono font-bold text-slate-700 outline-none">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (おすすめ・高速)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Clear Chat History -->
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-bold text-slate-500">会話のきろくを消して最初からやり直す</span>
+          <button id="btn-modal-clear-chat" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-extrabold transition active:scale-95">
+            🗑️ 会話履歴をリセット
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3 shrink-0">
+        <button id="btn-cancel-settings" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition">
+          キャンセル
+        </button>
+        <button id="btn-save-settings" type="button" class="px-6 py-2 rounded-xl bg-tkoi-royal hover:bg-blue-700 text-white font-extrabold text-sm shadow-md transition active:scale-95">
+          保存する (Save)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TOAST NOTIFICATION
+       ========================================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-tkoi-navy/95 text-white text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md">
+  </div>
+
+  <!-- ==========================================
+       APPLICATION LOGIC
+       ========================================== -->
+  <script>
+    /**
+     * Robot T.Koi (ロボット先生 T.Koi)
+     * Faithful animated SVG character + Japanese Live Voice & Gemini AI Programming Tutor
+     */
+
+    const DEFAULT_API_KEY = "";
+    const STORAGE_KEY = "robot_tkoi_v2_settings";
+
+    // Application State
+    const appState = {
+      robotMode: "idle", // 'idle' | 'listening' | 'thinking' | 'speaking'
+      isBusy: false,
+      handsFreeMode: false,
+      chatHistory: [],
+      settings: {
+        apiKey: "",
+        model: "gemini-2.5-flash",
+        lessonContext: "",
+        level: "elementary",
+        voiceURI: "",
+        rate: 1.05,
+        pitch: 0.95,
+        autoVoice: true,
+      }
+    };
+
+    // Cheerful Head-Tap Reactions
+    const TAP_REACTIONS = [
+      "がんばってるね！そのちょうし！✨",
+      "いい質問だね！いっしょに考えよう！💡",
+      "くすぐったいよ〜！えへへ😄",
+      "プログラミングって楽しいよね！🚀",
+      "わからないことがあったら何でも聞いてね！👍"
+    ];
+
+    // DOM Elements
+    const elRobotStage = document.getElementById("robot-stage");
+    const elTapBubble = document.getElementById("tap-bubble");
+    const elStatusDot = document.getElementById("status-dot");
+    const elStatusText = document.getElementById("status-text");
+    const elLessonBadge = document.getElementById("lesson-context-badge");
+    const elHeaderLevel = document.getElementById("header-level-label");
+    const elInterimPreview = document.getElementById("interim-preview");
+
+    const elBtnStageMic = document.getElementById("btn-stage-mic");
+    const elStageMicLabel = document.getElementById("stage-mic-label");
+    const elBtnChatMic = document.getElementById("btn-chat-mic");
+    const elBtnStopSpeaking = document.getElementById("btn-stop-speaking");
+    const elBtnHandsfree = document.getElementById("btn-handsfree");
+    const elHandsfreeDot = document.getElementById("handsfree-dot");
+
+    const elBtnToggleVoice = document.getElementById("btn-toggle-voice");
+    const elVoiceIcon = document.getElementById("voice-icon");
+    const elVoiceLabel = document.getElementById("voice-label");
+
+    const elChatMessages = document.getElementById("chat-messages");
+    const elChatForm = document.getElementById("chat-form");
+    const elChatInput = document.getElementById("chat-input");
+    const elBtnSend = document.getElementById("btn-send");
+
+    // Settings Modal Elements
+    const elSettingsModal = document.getElementById("settings-modal");
+    const elBtnOpenSettings = document.getElementById("btn-open-settings");
+    const elBtnCloseSettings = document.getElementById("btn-close-settings");
+    const elBtnCancelSettings = document.getElementById("btn-cancel-settings");
+    const elBtnSaveSettings = document.getElementById("btn-save-settings");
+    const elBtnModalClearChat = document.getElementById("btn-modal-clear-chat");
+    const elSettingLevel = document.getElementById("setting-level");
+    const elSettingLesson = document.getElementById("setting-lesson");
+    const elSettingVoice = document.getElementById("setting-voice");
+    const elSettingRate = document.getElementById("setting-rate");
+    const elSettingPitch = document.getElementById("setting-pitch");
+    const elValRate = document.getElementById("val-rate");
+    const elValPitch = document.getElementById("val-pitch");
+    const elSettingAutoSpeak = document.getElementById("setting-autospeak");
+    const elSettingApiKey = document.getElementById("setting-apikey");
+    const elSettingModel = document.getElementById("setting-model");
+    const elBtnToggleKeyVis = document.getElementById("btn-toggle-key-vis");
+    const elBtnTestVoice = document.getElementById("btn-test-voice");
+    const elToast = document.getElementById("toast");
+
+    // ==========================================
+    // TOAST NOTIFICATION
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      elToast.textContent = msg;
+      elToast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.add("hidden"), duration);
+    }
+
+    // ==========================================
+    // ROBOT STATE CONTROLLER
+    // ==========================================
+    function setRobotState(mode) {
+      appState.robotMode = mode;
+      elRobotStage.classList.remove("state-idle", "state-listening", "state-thinking", "state-speaking");
+      elRobotStage.classList.add(`state-${mode}`);
+
+      elStatusDot.className = "w-3 h-3 rounded-full";
+
+      if (mode === "idle") {
+        elStatusDot.classList.add("bg-sky-400", "animate-pulse");
+        elStatusText.textContent = "待機中（いつでも話しかけてね）";
+        elBtnStopSpeaking.classList.add("hidden");
+        elBtnStopSpeaking.classList.remove("flex");
+        elInterimPreview.classList.add("hidden");
+      } else if (mode === "listening") {
+        elStatusDot.classList.add("bg-rose-500", "animate-ping");
+        elStatusText.textContent = "きいています... おはなししてね！";
+        elBtnStopSpeaking.classList.add("hidden");
+        elBtnStopSpeaking.classList.remove("flex");
+      } else if (mode === "thinking") {
+        elStatusDot.classList.add("bg-amber-400", "animate-bounce");
+        elStatusText.textContent = "かんがえ中... ちょっと待ってね！";
+        elBtnStopSpeaking.classList.add("hidden");
+        elBtnStopSpeaking.classList.remove("flex");
+        elInterimPreview.classList.add("hidden");
+      } else if (mode === "speaking") {
+        elStatusDot.classList.add("bg-emerald-500", "animate-pulse");
+        elStatusText.textContent = "おはなし中 🔊";
+        elBtnStopSpeaking.classList.remove("hidden");
+        elBtnStopSpeaking.classList.add("flex");
+        elInterimPreview.classList.add("hidden");
+      }
+    }
+
+    // ==========================================
+    // INTERACTIVE HEAD TAP REACTION
+    // ==========================================
+    let tapTimer = null;
+    elRobotStage.addEventListener("click", () => {
+      // Trigger bounce & sparkles
+      elRobotStage.classList.remove("head-tapped");
+      void elRobotStage.offsetWidth; // reflow to restart animation
+      elRobotStage.classList.add("head-tapped");
+
+      const reaction = TAP_REACTIONS[Math.floor(Math.random() * TAP_REACTIONS.length)];
+      elTapBubble.textContent = reaction;
+      elTapBubble.classList.remove("hidden");
+
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        elRobotStage.classList.remove("head-tapped");
+        elTapBubble.classList.add("hidden");
+      }, 2200);
+
+      // Speak reaction if idle
+      if (appState.robotMode === "idle" && !appState.isBusy && appState.settings.autoVoice) {
+        speakJapanese(reaction, false, false);
+      }
+    });
+
+    // ==========================================
+    // SETTINGS PERSISTENCE
+    // ==========================================
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState.settings = { ...appState.settings, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn("Settings load error:", e);
+      }
+      applySettingsToUI();
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.settings));
+      } catch (e) {
+        console.warn("Settings save error:", e);
+      }
+      applySettingsToUI();
+    }
+
+    function applySettingsToUI() {
+      const levelLabels = {
+        elementary: "モード：小学生（やさしく・ひらがな多め）",
+        middle: "モード：小・中学生（ふつう・Python＆ブロック）",
+        advanced: "モード：チャレンジ（本格Python）"
+      };
+      elHeaderLevel.textContent = levelLabels[appState.settings.level] || levelLabels.elementary;
+
+      if (appState.settings.lessonContext.trim()) {
+        elLessonBadge.classList.remove("hidden");
+        elLessonBadge.classList.add("flex");
+      } else {
+        elLessonBadge.classList.add("hidden");
+        elLessonBadge.classList.remove("flex");
+      }
+
+      if (appState.settings.autoVoice) {
+        elVoiceIcon.textContent = "🔊";
+        elVoiceLabel.textContent = "こえ ON";
+      } else {
+        elVoiceIcon.textContent = "🔇";
+        elVoiceLabel.textContent = "こえ OFF";
+      }
+    }
+
+    // ==========================================
+    // JAPANESE TEXT-TO-SPEECH (Male-Friendly Default)
+    // ==========================================
+    let availableJaVoices = [];
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      availableJaVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
+
+      elSettingVoice.innerHTML = `<option value="">自動選択（おすすめの日本語ボイス）</option>`;
+      availableJaVoices.forEach(voice => {
+        const opt = document.createElement("option");
+        opt.value = voice.voiceURI;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        if (voice.voiceURI === appState.settings.voiceURI) {
+          opt.selected = true;
+        }
+        elSettingVoice.appendChild(opt);
+      });
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function getBestJapaneseVoice() {
+      if (!availableJaVoices.length) populateVoices();
+      if (appState.settings.voiceURI) {
+        const chosen = availableJaVoices.find(v => v.voiceURI === appState.settings.voiceURI);
+        if (chosen) return chosen;
+      }
+      // Prioritize natural Japanese male voices when available
+      const malePreferred = availableJaVoices.find(v =>
+        /otoya|ichiro|keita|daichi|naoki|hattori|kenji/i.test(v.name)
+      );
+      if (malePreferred) return malePreferred;
+      const googleJa = availableJaVoices.find(v => /google/i.test(v.name));
+      return googleJa || availableJaVoices[0] || null;
+    }
+
+    function cleanTextForSpeech(rawText) {
+      return rawText
+        .replace(/```[\s\S]*?```/g, "。画面のコードを見てみてね。")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/^#+\s*/gm, "")
+        .replace(/^[-*•]\s*/gm, "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      elRobotStage.classList.remove("mouth-pulse");
+      if (appState.robotMode === "speaking") {
+        setRobotState("idle");
+      }
+    }
+
+    function speakJapanese(text, force = false, allowHandsFreeFollowup = true) {
+      if (!("speechSynthesis" in window)) return;
+      if (!appState.settings.autoVoice && !force) return;
+
+      stopSpeaking();
+      const spokenText = cleanTextForSpeech(text);
+      if (!spokenText) return;
+
+      const utterance = new SpeechSynthesisUtterance(spokenText);
+      utterance.lang = "ja-JP";
+      utterance.rate = Number(appState.settings.rate) || 1.05;
+      utterance.pitch = Number(appState.settings.pitch) || 0.95;
+
+      const voice = getBestJapaneseVoice();
+      if (voice) utterance.voice = voice;
+
+      utterance.onstart = () => {
+        setRobotState("speaking");
+      };
+
+      utterance.onboundary = () => {
+        // Subtle syllable pulse synced to speech boundaries
+        elRobotStage.classList.add("mouth-pulse");
+        setTimeout(() => elRobotStage.classList.remove("mouth-pulse"), 110);
+      };
+
+      utterance.onend = () => {
+        elRobotStage.classList.remove("mouth-pulse");
+        if (appState.robotMode === "speaking") {
+          setRobotState("idle");
+        }
+        // If Live Hands-Free Mode is active, automatically listen again!
+        if (allowHandsFreeFollowup && appState.handsFreeMode && !appState.isBusy) {
+          setTimeout(() => {
+            if (appState.handsFreeMode && appState.robotMode === "idle" && !appState.isBusy) {
+              startRecognition();
+            }
+          }, 450);
+        }
+      };
+
+      utterance.onerror = () => {
+        elRobotStage.classList.remove("mouth-pulse");
+        if (appState.robotMode === "speaking") {
+          setRobotState("idle");
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ==========================================
+    // JAPANESE SPEECH-TO-TEXT (Web Speech API)
+    // ==========================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecognizing = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ja-JP";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecognizing = true;
+        stopSpeaking();
+        setRobotState("listening");
+        elStageMicLabel.textContent = "ききとり中...";
+        elBtnStageMic.classList.remove("bg-tkoi-royal", "hover:bg-blue-700", "border-tkoi-navy");
+        elBtnStageMic.classList.add("bg-rose-500", "hover:bg-rose-600", "border-rose-700", "animate-pulse");
+        elBtnChatMic.classList.add("bg-rose-500", "text-white", "border-rose-500", "animate-pulse");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        elChatInput.value = transcript;
+        if (transcript.trim()) {
+          elInterimPreview.textContent = `🎤 「${transcript.trim()}」`;
+          elInterimPreview.classList.remove("hidden");
+        }
+        if (event.results[event.results.length - 1].isFinal) {
+          stopRecognition();
+          if (transcript.trim()) {
+            handleUserSubmit(transcript.trim());
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopRecognition();
+        if (event.error === "not-allowed") {
+          showToast("マイクの許可が必要です。ブラウザの設定でマイクをオンにしてね！");
+          setHandsFree(false);
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          showToast("うまく聞き取れなかったよ。もう一度ためしてみてね！");
+        }
+      };
+
+      recognition.onend = () => {
+        stopRecognition();
+      };
+    }
+
+    function startRecognition() {
+      if (!SpeechRecognition) {
+        showToast("このブラウザは音声入力に対応していません。キーボードで入力してね！");
+        return;
+      }
+      if (appState.isBusy || isRecognizing) return;
+      try {
+        recognition.start();
+      } catch (e) {
+        stopRecognition();
+      }
+    }
+
+    function stopRecognition() {
+      if (recognition && isRecognizing) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      isRecognizing = false;
+      elStageMicLabel.textContent = "話しかける";
+      elBtnStageMic.classList.add("bg-tkoi-royal", "hover:bg-blue-700", "border-tkoi-navy");
+      elBtnStageMic.classList.remove("bg-rose-500", "hover:bg-rose-600", "border-rose-700", "animate-pulse");
+      elBtnChatMic.classList.remove("bg-rose-500", "text-white", "border-rose-500", "animate-pulse");
+      if (appState.robotMode === "listening") {
+        setRobotState("idle");
+      }
+    }
+
+    function toggleMic() {
+      if (appState.isBusy) return;
+      if (isRecognizing) {
+        stopRecognition();
+      } else {
+        startRecognition();
+      }
+    }
+
+    elBtnStageMic.addEventListener("click", toggleMic);
+    elBtnChatMic.addEventListener("click", toggleMic);
+
+    // Live Hands-Free Mode Toggle
+    function setHandsFree(enabled) {
+      appState.handsFreeMode = enabled;
+      if (enabled) {
+        elBtnHandsfree.classList.add("bg-emerald-50", "border-emerald-400", "text-emerald-800");
+        elBtnHandsfree.classList.remove("bg-white", "border-tkoi-ring", "text-slate-700");
+        elHandsfreeDot.classList.remove("bg-slate-300");
+        elHandsfreeDot.classList.add("bg-emerald-500", "animate-pulse");
+        showToast("連続会話モード ON！話し終わると自動で聞くよ🎤");
+      } else {
+        elBtnHandsfree.classList.remove("bg-emerald-50", "border-emerald-400", "text-emerald-800");
+        elBtnHandsfree.classList.add("bg-white", "border-tkoi-ring", "text-slate-700");
+        elHandsfreeDot.classList.add("bg-slate-300");
+        elHandsfreeDot.classList.remove("bg-emerald-500", "animate-pulse");
+      }
+    }
+
+    elBtnHandsfree.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        showToast("このブラウザは音声入力に対応していません。");
+        return;
+      }
+      setHandsFree(!appState.handsFreeMode);
+    });
+
+    // ==========================================
+    // MARKDOWN & CODE BLOCK RENDERING
+    // ==========================================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatMessageHTML(text) {
+      const codeBlocks = [];
+      let processed = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (match, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push({
+          langLabel: lang ? lang.toUpperCase() : "CODE",
+          cleanCode: code.trim()
+        });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      processed = escapeHtml(processed);
+      processed = processed.replace(/\*\*([^*]+)\*\*/g, `<strong class="font-extrabold text-tkoi-navy">$1</strong>`);
+      processed = processed.replace(/`([^`]+)`/g, `<code class="px-1.5 py-0.5 rounded-md bg-sky-100 text-tkoi-royal font-mono text-xs sm:text-sm font-bold">$1</code>`);
+      processed = processed.replace(/\n/g, "<br>");
+
+      codeBlocks.forEach((block, idx) => {
+        const blockHtml = `
+          <div class="my-2.5 rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border-2 border-slate-700 shadow-sm text-left">
+            <div class="flex items-center justify-between px-3.5 py-1.5 bg-slate-800 border-b border-slate-700 text-xs">
+              <span class="font-mono font-bold text-sky-300">${escapeHtml(block.langLabel)}</span>
+              <button type="button" class="btn-copy-code px-2.5 py-0.5 rounded-lg bg-slate-700 hover:bg-tkoi-royal text-slate-100 font-bold transition" data-code="${encodeURIComponent(block.cleanCode)}">
+                📋 コピー
+              </button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed"><code>${escapeHtml(block.cleanCode)}</code></pre>
+          </div>
+        `;
+        processed = processed.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+      });
+
+      return processed;
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("コードをコピーしたよ！📋");
+      } catch (e) {
+        showToast("コピーできませんでした");
+      }
+      document.body.removeChild(ta);
+    }
+
+    elChatMessages.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".btn-copy-code");
+      if (copyBtn) {
+        copyTextToClipboard(decodeURIComponent(copyBtn.getAttribute("data-code") || ""));
+        return;
+      }
+      const replayBtn = e.target.closest(".btn-replay-msg");
+      if (replayBtn) {
+        speakJapanese(decodeURIComponent(replayBtn.getAttribute("data-text") || ""), true, false);
+      }
+    });
+
+    function appendMessage(role, text) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `msg-animate flex items-end gap-2.5 ${role === "user" ? "justify-end" : "justify-start"}`;
+
+      if (role === "bot") {
+        wrapper.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-tkoi-portrait border-2 border-tkoi-ring flex items-center justify-center shrink-0 shadow-sm font-extrabold text-tkoi-royal text-xs">
+            T.K
+          </div>
+          <div class="max-w-[86%] sm:max-w-[80%] flex flex-col items-start gap-1">
+            <span class="text-[11px] font-extrabold text-tkoi-navy ml-1">ロボット先生 T.Koi</span>
+            <div class="bg-white border-2 border-sky-100 text-slate-800 px-4 py-3 rounded-2xl rounded-bl-sm shadow-sm text-sm sm:text-base leading-relaxed">
+              ${formatMessageHTML(text)}
+            </div>
+            <button type="button" class="btn-replay-msg ml-1 flex items-center gap-1 text-xs font-bold text-tkoi-royal hover:text-sky-600 transition" data-text="${encodeURIComponent(text)}">
+              <span>🔊</span>
+              <span>もういちど聞く</span>
+            </button>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] sm:max-w-[75%] flex flex-col items-end gap-1">
+            <span class="text-[11px] font-bold text-slate-500 mr-1">あなた</span>
+            <div class="bg-tkoi-royal text-white px-4 py-3 rounded-2xl rounded-br-sm shadow-sm text-sm sm:text-base font-bold leading-relaxed">
+              ${escapeHtml(text).replace(/\n/g, "<br>")}
+            </div>
+          </div>
+        `;
+      }
+
+      elChatMessages.appendChild(wrapper);
+      elChatMessages.scrollTop = elChatMessages.scrollHeight;
+    }
+
+    // ==========================================
+    // GEMINI API INTEGRATION
+    // ==========================================
+    function buildSystemInstruction() {
+      const levelGuides = {
+        elementary: "対象は小学生です。ひらがなを多めに使い、むずかしい漢字や専門用語はさけて、おかしやゲームなどの身近なたとえ話を使って、2〜4文くらいでやさしく楽しく説明してください。",
+        middle: "対象は小・中学生です。ブロックプログラミングやPythonの仕組みを、ステップごとにわかりやすく2〜4文で説明してください。必要なら短いコード例もつけてください。",
+        advanced: "対象は本格的にPythonやゲーム開発を学ぶ生徒です。正確で実践的なプログラミング用語を使い、短いコード例やデバッグのヒントを交えて簡潔に解説してください。"
+      };
+
+      let prompt = `あなたは「ロボット先生 T.Koi（ティー・コイ）」という、KidsDuoのプログラミング教室のフレンドリーで頼もしいAIロボット先生です。
+【ルール】
+- 明るく、あたたかく、子どもたちの「やってみたい！」を応援する自然な日本語で話してください（「〜だよ！」「いい質問だね！」「いっしょにやってみよう！」など）。
+- 音声で読み上げるため、長文は避け、簡潔でわかりやすい2〜4文にまとめてください。
+- いきなり全部の答えを押し付けるのではなく、ステップごとに考えるヒントや楽しい例え話を出してください。
+- コードを示すときは短いMarkdownコードブロック（\`\`\`python など）を使ってください。
+- ${levelGuides[appState.settings.level] || levelGuides.elementary}`;
+
+      if (appState.settings.lessonContext.trim()) {
+        prompt += `\n\n【今日のミッション・レッスン内容（先生からの設定）】\n${appState.settings.lessonContext.trim()}\n※生徒の質問には、この今日のレッスン内容を最優先に参考にして答えてください。`;
+      }
+
+      return prompt;
+    }
+
+    async function callGeminiAPI(userMessage) {
+      const activeKey = (appState.settings.apiKey || "").trim() || DEFAULT_API_KEY;
+      const modelName = appState.settings.model || "gemini-2.5-flash";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`;
+
+      const payload = {
+        contents: [
+          ...appState.chatHistory,
+          { role: "user", parts: [{ text: userMessage }] }
+        ],
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction() }]
+        },
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 650,
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `HTTP ${response.status}`;
+            const err = new Error(errMsg);
+            err.status = response.status;
+            throw err;
+          }
+
+          const data = await response.json();
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!replyText) throw new Error("AIからの返答が空でした。");
+
+          appState.chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+          appState.chatHistory.push({ role: "model", parts: [{ text: replyText }] });
+          if (appState.chatHistory.length > 32) {
+            appState.chatHistory = appState.chatHistory.slice(-32);
+          }
+
+          return replyText;
+        } catch (err) {
+          if (attempt < delays.length && (!err.status || err.status === 429 || err.status >= 500)) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    // ==========================================
+    // CHAT SUBMIT FLOW
+    // ==========================================
+    async function handleUserSubmit(text) {
+      const clean = text.trim();
+      if (!clean || appState.isBusy) return;
+
+      stopSpeaking();
+      stopRecognition();
+
+      appState.isBusy = true;
+      elChatInput.value = "";
+      elBtnSend.disabled = true;
+
+      appendMessage("user", clean);
+      setRobotState("thinking");
+
+      try {
+        const reply = await callGeminiAPI(clean);
+        appendMessage("bot", reply);
+        if (appState.settings.autoVoice) {
+          speakJapanese(reply, false, true);
+        } else {
+          setRobotState("idle");
+        }
+      } catch (error) {
+        console.error("Gemini API Error:", error);
+        let fallbackMsg = "ごめんね！ちょっと通信（つうしん）がうまくいかなかったみたい💦\nインターネットの接続を確認して、もう一度ためしてみてね！";
+        if (error.status === 400 || error.status === 401 || error.status === 403) {
+          fallbackMsg = "APIキーが設定されていないか、正しくないみたいだよ🔑\n右上の **⚙️ 先生用設定** から Gemini API Key を入力して保存してね！";
+        }
+        appendMessage("bot", fallbackMsg);
+        setRobotState("idle");
+      } finally {
+        appState.isBusy = false;
+        elBtnSend.disabled = false;
+        elChatInput.focus();
+      }
+    }
+
+    // ==========================================
+    // UI EVENT LISTENERS
+    // ==========================================
+    elChatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleUserSubmit(elChatInput.value);
+    });
+
+    document.querySelectorAll(".quick-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const question = chip.textContent.replace(/^[^\s]+\s+/, "").trim();
+        handleUserSubmit(question);
+      });
+    });
+
+    elBtnStopSpeaking.addEventListener("click", stopSpeaking);
+
+    elBtnToggleVoice.addEventListener("click", () => {
+      appState.settings.autoVoice = !appState.settings.autoVoice;
+      if (!appState.settings.autoVoice) stopSpeaking();
+      saveSettings();
+      showToast(appState.settings.autoVoice ? "T.Koiの声をオンにしたよ！🔊" : "T.Koiの声をオフにしたよ🔇");
+    });
+
+    // Settings Modal
+    function openSettingsModal() {
+      populateVoices();
+      elSettingLevel.value = appState.settings.level;
+      elSettingLesson.value = appState.settings.lessonContext;
+      elSettingVoice.value = appState.settings.voiceURI;
+      elSettingRate.value = appState.settings.rate;
+      elSettingPitch.value = appState.settings.pitch;
+      elValRate.textContent = `${Number(appState.settings.rate).toFixed(2)}x`;
+      elValPitch.textContent = `${Number(appState.settings.pitch).toFixed(2)}`;
+      elSettingAutoSpeak.checked = appState.settings.autoVoice;
+      elSettingApiKey.value = appState.settings.apiKey;
+      elSettingModel.value = appState.settings.model || "gemini-2.5-flash";
+      elSettingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      elSettingsModal.classList.add("hidden");
+    }
+
+    elBtnOpenSettings.addEventListener("click", openSettingsModal);
+    elBtnCloseSettings.addEventListener("click", closeSettingsModal);
+    elBtnCancelSettings.addEventListener("click", closeSettingsModal);
+    elSettingsModal.addEventListener("click", (e) => {
+      if (e.target === elSettingsModal) closeSettingsModal();
+    });
+
+    elSettingRate.addEventListener("input", () => {
+      elValRate.textContent = `${Number(elSettingRate.value).toFixed(2)}x`;
+    });
+    elSettingPitch.addEventListener("input", () => {
+      elValPitch.textContent = `${Number(elSettingPitch.value).toFixed(2)}`;
+    });
+
+    elBtnToggleKeyVis.addEventListener("click", () => {
+      const isPass = elSettingApiKey.type === "password";
+      elSettingApiKey.type = isPass ? "text" : "password";
+      elBtnToggleKeyVis.textContent = isPass ? "隠す" : "表示";
+    });
+
+    elBtnTestVoice.addEventListener("click", () => {
+      const prev = { ...appState.settings };
+      appState.settings.voiceURI = elSettingVoice.value;
+      appState.settings.rate = Number(elSettingRate.value);
+      appState.settings.pitch = Number(elSettingPitch.value);
+      speakJapanese("こんにちは！ロボット先生のティーコイだよ！いっしょにプログラミングをたのしもうね！", true, false);
+      appState.settings = prev;
+    });
+
+    elBtnModalClearChat.addEventListener("click", () => {
+      stopSpeaking();
+      stopRecognition();
+      appState.chatHistory = [];
+      elChatMessages.innerHTML = "";
+      showWelcomeMessage();
+      closeSettingsModal();
+      showToast("会話履歴をリセットしたよ！🔄");
+    });
+
+    elBtnSaveSettings.addEventListener("click", () => {
+      appState.settings.level = elSettingLevel.value;
+      appState.settings.lessonContext = elSettingLesson.value;
+      appState.settings.voiceURI = elSettingVoice.value;
+      appState.settings.rate = Number(elSettingRate.value);
+      appState.settings.pitch = Number(elSettingPitch.value);
+      appState.settings.autoVoice = elSettingAutoSpeak.checked;
+      appState.settings.apiKey = elSettingApiKey.value.trim();
+      appState.settings.model = elSettingModel.value;
+      saveSettings();
+      closeSettingsModal();
+      showToast("設定を保存したよ！⚙️");
+    });
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    function showWelcomeMessage() {
+      const greeting = "やっほー！ぼくはプログラミング先生の **Robot T.Koi（ティー・コイ）** だよ！✨\nブロックプログラミングやPythonでわからないことがあったら、なんでも聞いてね！下の **🎤 話しかける** ボタンでお話しすることもできるよ！";
+      appendMessage("bot", greeting);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSettings();
+      setRobotState("idle");
+      showWelcomeMessage();
+    });
+  </script>
+</body>
+</html>
